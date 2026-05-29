@@ -1,0 +1,110 @@
+{
+  "format": "staticdb-token-index",
+  "field": "token",
+  "postings": {
+    "oa": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "of": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "open": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "openalex": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      },
+      {
+        "id": "https://openalex.org/W4390946922",
+        "shardPath": "tables/works/publication_year=2024/part-00001.parquet"
+      }
+    ],
+    "org": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      },
+      {
+        "id": "https://openalex.org/W4390946922",
+        "shardPath": "tables/works/publication_year=2024/part-00001.parquet"
+      }
+    ],
+    "peerj": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "prevalence": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "research": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "scale": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "scientometrics": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "screening": [
+      {
+        "id": "https://openalex.org/W4390946922",
+        "shardPath": "tables/works/publication_year=2024/part-00001.parquet"
+      }
+    ],
+    "state": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "statistics": [
+      {
+        "id": "https://openalex.org/W4390946922",
+        "shardPath": "tables/works/publication_year=2024/part-00001.parquet"
+      }
+    ],
+    "the": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "w2741809807": [
+      {
+        "id": "https://openalex.org/W2741809807",
+        "shardPath": "tables/works/publication_year=2018/part-00000.parquet"
+      }
+    ],
+    "w4390946922": [
+      {
+        "id": "https://openalex.org/W4390946922",
+        "shardPath": "tables/works/publication_year=2024/part-00001.parquet"
+      }
+    ]
+  }
+}

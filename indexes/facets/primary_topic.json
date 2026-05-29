@@ -1,0 +1,18 @@
+{
+  "format": "staticdb-facet-index",
+  "field": "primary_topic",
+  "values": {
+    "Global Cancer Incidence and Screening": {
+      "count": 1,
+      "ids": [
+        "https://openalex.org/W4390946922"
+      ]
+    },
+    "scientometrics and bibliometrics research": {
+      "count": 1,
+      "ids": [
+        "https://openalex.org/W2741809807"
+      ]
+    }
+  }
+}
