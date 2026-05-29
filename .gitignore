@@ -1,3 +1,4 @@
 node_modules/
 dist/
+publish-plan.json
 .DS_Store

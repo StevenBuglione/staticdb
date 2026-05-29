@@ -165,6 +165,63 @@ export interface SearchResponse {
   facets: Record<string, unknown>;
 }
 
+export interface DryRunPublishOptions {
+  mode: "dry-run";
+  pagesRepo: string;
+  batchSize?: number;
+}
+
+export interface PublishPlan {
+  schemaVersion: 1;
+  mode: "dry-run";
+  input?: PublishPlanInput;
+  summary: PublishPlanSummary;
+  repos: PublishRepoPlan[];
+  batches: string[][];
+  steps: PublishStep[];
+}
+
+export interface PublishPlanInput {
+  kind: "profile" | "snapshot-manifest";
+  source: string;
+  entryCount?: number;
+}
+
+export interface PublishPlanSummary {
+  dataset: string;
+  version: string;
+  owner: string;
+  repoCount: number;
+  dataRepoCount: number;
+  shardCount: number;
+  plannedBytes: number;
+  maxShardBytes: number;
+  maxRepoBytes: number;
+}
+
+export interface PublishRepoPlan {
+  name: string;
+  role: "control" | "data";
+  bytes: number;
+  shardCount: number;
+  files: PublishFilePlan[];
+  tag: string;
+  repoUrl: string;
+}
+
+export interface PublishFilePlan {
+  path: string;
+  source: string;
+  bytes: number;
+  cdnUrl: string;
+}
+
+export interface PublishStep {
+  action: "create-repo" | "write-files" | "tag" | "enable-pages";
+  repo: string;
+  description: string;
+}
+
 export interface GetQueryPlan {
   table: string;
   key: string;

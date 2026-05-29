@@ -4,11 +4,13 @@ import { dirname, join } from "node:path";
 import { Command } from "commander";
 import { createCompilePlan } from "./compiler.js";
 import { buildManifest } from "./manifest.js";
-import { createOpenAlexProfile } from "./openalex.js";
+import { createOpenAlexProfile, createOpenAlexProfileFromManifest } from "./openalex.js";
 import { writeParquetRows } from "./parquet.js";
+import { createDryRunPublishPlan } from "./publish-plan.js";
 import type {
   DatasetProfile,
   ManifestShard,
+  PublishPlanInput,
   Primitive,
   StaticDbManifest
 } from "./types.js";
@@ -58,6 +60,72 @@ export async function runCli(argv: string[]): Promise<void> {
           maxRepoBytes: Number(options.maxRepoBytes)
         });
         await writeFile(options.out, `${JSON.stringify(profile, null, 2)}\n`, "utf8");
+      }
+    );
+
+  program
+    .command("compile-openalex")
+    .argument("[profile]", "OpenAlex StaticDB profile JSON")
+    .option("--snapshot-manifest <path>", "OpenAlex Redshift-style snapshot manifest")
+    .option("--dry-run-publish", "write publish plan without mutating GitHub")
+    .requiredOption("--out <path>", "output publish-plan JSON")
+    .option("--owner <owner>", "GitHub owner for snapshot manifest mode")
+    .option("--version <version>", "dataset version", "0.1.0")
+    .option("--repo-prefix <prefix>", "repository prefix", "staticdb-openalex")
+    .option("--max-shard-bytes <bytes>", "maximum planned shard bytes", "16777216")
+    .option("--max-repo-bytes <bytes>", "maximum planned repo bytes", "157286400")
+    .option("--pages-repo <repo>", "GitHub Pages repo", "staticdb")
+    .option("--batch-size <count>", "repo publish batch size", "10")
+    .action(
+      async (
+        profilePath: string,
+        options: {
+          out: string;
+          snapshotManifest?: string;
+          owner?: string;
+          version: string;
+          repoPrefix: string;
+          maxShardBytes: string;
+          maxRepoBytes: string;
+          dryRunPublish?: boolean;
+          pagesRepo: string;
+          batchSize: string;
+        }
+      ) => {
+        if (!options.dryRunPublish) {
+          throw new Error("compile-openalex currently requires --dry-run-publish");
+        }
+        let input: PublishPlanInput = { kind: "profile", source: profilePath };
+        let profile: DatasetProfile;
+        if (options.snapshotManifest) {
+          const result = await createOpenAlexProfileFromManifest({
+            manifestPath: options.snapshotManifest,
+            owner: options.owner ?? "StevenBuglione",
+            version: options.version,
+            repoPrefix: options.repoPrefix,
+            maxShardBytes: Number(options.maxShardBytes),
+            maxRepoBytes: Number(options.maxRepoBytes)
+          });
+          profile = result.profile;
+          input = {
+            kind: "snapshot-manifest" as const,
+            source: options.snapshotManifest,
+            entryCount: result.entryCount
+          };
+        } else {
+          if (!profilePath) {
+            throw new Error("compile-openalex requires a profile path or --snapshot-manifest");
+          }
+          profile = await readProfile(profilePath);
+        }
+        const plan = createCompilePlan(profile);
+        const publishPlan = createDryRunPublishPlan(plan, {
+          mode: "dry-run",
+          pagesRepo: options.pagesRepo,
+          batchSize: Number(options.batchSize),
+          input
+        });
+        await writeFile(options.out, `${JSON.stringify(publishPlan, null, 2)}\n`, "utf8");
       }
     );
 

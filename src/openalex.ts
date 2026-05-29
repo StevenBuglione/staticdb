@@ -1,5 +1,6 @@
 import { createGunzip } from "node:zlib";
 import { createReadStream } from "node:fs";
+import { readFile } from "node:fs/promises";
 import { createInterface } from "node:readline/promises";
 import type { DatasetProfile, Primitive, RecordProfile } from "./types.js";
 
@@ -41,25 +42,52 @@ export async function createOpenAlexProfile(
   const records: RecordProfile[] = [];
   for await (const work of readOpenAlexWorks(options.input)) {
     const row = normalizeWork(work);
-    records.push({
-      id: String(row.id),
-      bytes: Buffer.byteLength(JSON.stringify(row)),
-      rows: 1,
-      partition: { publication_year: row.publication_year ?? "unknown" },
-      stats: {
-        ...(typeof row.publication_year === "number"
-          ? { publication_year: { min: row.publication_year, max: row.publication_year } }
-          : {}),
-        ...(typeof row.cited_by_count === "number"
-          ? { cited_by_count: { min: row.cited_by_count, max: row.cited_by_count } }
-          : {})
-      },
-      data: row
-    });
+    records.push(rowToRecord(row));
   }
 
-  records.sort((left, right) => left.id.localeCompare(right.id));
+  return openAlexProfileFromRecords(records, options);
+}
 
+export async function createOpenAlexProfileFromManifest(options: {
+  manifestPath: string;
+  owner: string;
+  version: string;
+  repoPrefix: string;
+  maxShardBytes: number;
+  maxRepoBytes: number;
+}): Promise<{ profile: DatasetProfile; entryCount: number }> {
+  const manifest = JSON.parse(await readFile(options.manifestPath, "utf8")) as {
+    entries?: Array<{ url: string }>;
+  };
+  const records: RecordProfile[] = [];
+  const entries = manifest.entries ?? [];
+  for (const entry of entries) {
+    if (entry.url.startsWith("s3://")) {
+      records.push(recordForSnapshotObject(entry.url));
+    } else {
+      for await (const work of readOpenAlexWorks(entry.url)) {
+        const row = normalizeWork(work);
+        records.push(rowToRecord(row));
+      }
+    }
+  }
+  return {
+    profile: openAlexProfileFromRecords(records, options),
+    entryCount: entries.length
+  };
+}
+
+function openAlexProfileFromRecords(
+  records: RecordProfile[],
+  options: {
+    owner: string;
+    version: string;
+    repoPrefix: string;
+    maxShardBytes: number;
+    maxRepoBytes: number;
+  }
+): DatasetProfile {
+  records.sort((left, right) => left.id.localeCompare(right.id));
   return {
     dataset: "openalex",
     version: options.version,
@@ -88,6 +116,35 @@ export async function createOpenAlexProfile(
         { field: "type", path: "indexes/facets/type.json" }
       ]
     }
+  };
+}
+
+function rowToRecord(row: Record<string, Primitive>): RecordProfile {
+  return {
+    id: String(row.id),
+    bytes: Buffer.byteLength(JSON.stringify(row)),
+    rows: 1,
+    partition: { publication_year: row.publication_year ?? "unknown" },
+    stats: {
+      ...(typeof row.publication_year === "number"
+        ? { publication_year: { min: row.publication_year, max: row.publication_year } }
+        : {}),
+      ...(typeof row.cited_by_count === "number"
+        ? { cited_by_count: { min: row.cited_by_count, max: row.cited_by_count } }
+        : {})
+    },
+    data: row
+  };
+}
+
+function recordForSnapshotObject(url: string): RecordProfile {
+  return {
+    id: url,
+    bytes: 16_777_216,
+    rows: 1,
+    partition: { updated_partition: url.match(/updated_date=([^/]+)/)?.[1] ?? "unknown" },
+    stats: {},
+    data: { id: url }
   };
 }
 

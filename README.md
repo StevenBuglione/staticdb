@@ -18,6 +18,11 @@ node dist/src/cli.js ingest-openalex \
 node dist/src/cli.js build examples/openalex.real.profile.json --out demo
 node dist/src/cli.js validate demo/manifest.json
 node dist/src/cli.js inspect demo/manifest.json --json
+node dist/src/cli.js compile-openalex \
+  --snapshot-manifest fixtures/openalex-snapshot/data/works/manifest \
+  --owner StevenBuglione \
+  --dry-run-publish \
+  --out publish-plan.json
 ```
 
 Serve `demo/` with any static server to try the static search shell.
@@ -34,6 +39,7 @@ Implemented:
 - physical Parquet shard writing and read-back tests
 - materialized token and facet indexes from real OpenAlex records
 - SDK search execution, facet index selection, and primary-key shard routing
+- dry-run publish planner with repo batches, CDN URLs, and side-effect-free steps
 - static GitHub Pages-ready search demo shell
 
 Next implementation layer:

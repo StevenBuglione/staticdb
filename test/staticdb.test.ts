@@ -6,6 +6,7 @@ import parquet from "parquetjs-lite";
 import { describe, expect, it } from "vitest";
 import {
   buildManifest,
+  createDryRunPublishPlan,
   createCompilePlan,
   createOpenAlexProfile,
   openStaticDb,
@@ -170,6 +171,49 @@ describe("StaticDB compiler planning", () => {
       shards: []
     });
   });
+
+  it("creates a deterministic dry-run publish plan without mutating GitHub", () => {
+    const compilePlan = createCompilePlan(profile);
+    const publishPlan = createDryRunPublishPlan(compilePlan, {
+      mode: "dry-run",
+      pagesRepo: "staticdb",
+      batchSize: 2
+    });
+
+    expect(publishPlan.mode).toBe("dry-run");
+    expect(publishPlan.summary).toMatchObject({
+      dataset: "openalex",
+      version: "1.0.0",
+      repoCount: 3,
+      dataRepoCount: 2,
+      shardCount: 4,
+      plannedBytes: 34
+    });
+    expect(publishPlan.repos.map((repo) => repo.name)).toEqual([
+      "staticdb-openalex-control",
+      "staticdb-openalex-data-000001",
+      "staticdb-openalex-data-000002"
+    ]);
+    expect(publishPlan.steps.map((step) => step.action)).toEqual([
+      "create-repo",
+      "write-files",
+      "tag",
+      "create-repo",
+      "write-files",
+      "tag",
+      "create-repo",
+      "write-files",
+      "tag",
+      "enable-pages"
+    ]);
+    expect(publishPlan.batches).toEqual([
+      ["staticdb-openalex-control", "staticdb-openalex-data-000001"],
+      ["staticdb-openalex-data-000002"]
+    ]);
+    expect(publishPlan.repos[1].files[0].cdnUrl).toBe(
+      "https://cdn.jsdelivr.net/gh/DigitalPlatDev/staticdb-openalex-data-000001@1.0.0/tables/works/year=2024/part-00000.parquet"
+    );
+  });
 });
 
 describe("StaticDB SDK planning", () => {
@@ -275,6 +319,57 @@ describe("StaticDB CLI", () => {
       const written = JSON.parse(await readFile(output, "utf8"));
       expect(written.dataset).toBe("openalex");
       expect(written.shards).toHaveLength(4);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("writes a dry-run publish plan from a profile", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "staticdb-"));
+    try {
+      const input = join(dir, "profile.json");
+      const output = join(dir, "publish-plan.json");
+      await writeFile(input, JSON.stringify(profile), "utf8");
+
+      await runCli(["compile-openalex", input, "--dry-run-publish", "--out", output]);
+
+      const written = JSON.parse(await readFile(output, "utf8"));
+      expect(written.mode).toBe("dry-run");
+      expect(written.summary.repoCount).toBe(3);
+      expect(written.steps.some((step: { action: string }) => step.action === "push")).toBe(
+        false
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("writes a dry-run publish plan from an OpenAlex snapshot manifest", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "staticdb-"));
+    try {
+      const output = join(dir, "publish-plan.json");
+
+      await runCli([
+        "compile-openalex",
+        "--snapshot-manifest",
+        "fixtures/openalex-snapshot/data/works/manifest",
+        "--owner",
+        "StevenBuglione",
+        "--version",
+        "0.1.0",
+        "--dry-run-publish",
+        "--out",
+        output
+      ]);
+
+      const written = JSON.parse(await readFile(output, "utf8"));
+      expect(written.input).toMatchObject({
+        kind: "snapshot-manifest",
+        entryCount: 1,
+        source: "fixtures/openalex-snapshot/data/works/manifest"
+      });
+      expect(written.summary.shardCount).toBe(2);
+      expect(written.summary.repoCount).toBe(2);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
