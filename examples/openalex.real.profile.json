@@ -1,0 +1,120 @@
+{
+  "dataset": "openalex",
+  "version": "0.1.0",
+  "owner": "StevenBuglione",
+  "repoPrefix": "staticdb-openalex",
+  "maxShardBytes": 16777216,
+  "maxRepoBytes": 157286400,
+  "tables": [
+    {
+      "name": "works",
+      "primaryKey": "id",
+      "records": [
+        {
+          "id": "https://openalex.org/W2741809807",
+          "bytes": 448,
+          "rows": 1,
+          "partition": {
+            "publication_year": 2018
+          },
+          "stats": {
+            "publication_year": {
+              "min": 2018,
+              "max": 2018
+            },
+            "cited_by_count": {
+              "min": 1205,
+              "max": 1205
+            }
+          },
+          "data": {
+            "id": "https://openalex.org/W2741809807",
+            "doi": "https://doi.org/10.7717/peerj.4375",
+            "title": "The state of OA: a large-scale analysis of the prevalence and impact of Open Access articles",
+            "publication_year": 2018,
+            "publication_date": "2018-02-13",
+            "type": "book-chapter",
+            "cited_by_count": 1205,
+            "is_oa": true,
+            "oa_status": "gold",
+            "primary_topic": "scientometrics and bibliometrics research",
+            "primary_source": "PeerJ",
+            "updated_date": "2026-05-23T08:51:43.019350"
+          }
+        },
+        {
+          "id": "https://openalex.org/W4390946922",
+          "bytes": 402,
+          "rows": 1,
+          "partition": {
+            "publication_year": 2024
+          },
+          "stats": {
+            "publication_year": {
+              "min": 2024,
+              "max": 2024
+            },
+            "cited_by_count": {
+              "min": 8842,
+              "max": 8842
+            }
+          },
+          "data": {
+            "id": "https://openalex.org/W4390946922",
+            "doi": "https://doi.org/10.3322/caac.21820",
+            "title": "Cancer statistics, 2024",
+            "publication_year": 2024,
+            "publication_date": "2024-01-01",
+            "type": "article",
+            "cited_by_count": 8842,
+            "is_oa": true,
+            "oa_status": "diamond",
+            "primary_topic": "Global Cancer Incidence and Screening",
+            "primary_source": "CA A Cancer Journal for Clinicians",
+            "updated_date": "2026-05-28T09:10:13.091523"
+          }
+        }
+      ]
+    }
+  ],
+  "search": {
+    "table": "works",
+    "fields": [
+      "title",
+      "doi",
+      "primary_topic",
+      "primary_source",
+      "type"
+    ],
+    "tokenShards": [
+      {
+        "from": "a",
+        "to": "m",
+        "path": "indexes/search/token-a-m.json"
+      },
+      {
+        "from": "n",
+        "to": "z",
+        "path": "indexes/search/token-n-z.json"
+      }
+    ],
+    "facetShards": [
+      {
+        "field": "publication_year",
+        "path": "indexes/facets/publication_year.json"
+      },
+      {
+        "field": "primary_topic",
+        "path": "indexes/facets/primary_topic.json"
+      },
+      {
+        "field": "oa_status",
+        "path": "indexes/facets/oa_status.json"
+      },
+      {
+        "field": "type",
+        "path": "indexes/facets/type.json"
+      }
+    ]
+  }
+}

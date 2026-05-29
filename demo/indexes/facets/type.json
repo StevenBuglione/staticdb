@@ -1,0 +1,18 @@
+{
+  "format": "staticdb-facet-index",
+  "field": "type",
+  "values": {
+    "article": {
+      "count": 1,
+      "ids": [
+        "https://openalex.org/W4390946922"
+      ]
+    },
+    "book-chapter": {
+      "count": 1,
+      "ids": [
+        "https://openalex.org/W2741809807"
+      ]
+    }
+  }
+}

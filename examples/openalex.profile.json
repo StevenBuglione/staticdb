@@ -1,0 +1,43 @@
+{
+  "dataset": "openalex",
+  "version": "0.1.0",
+  "owner": "DigitalPlatDev",
+  "repoPrefix": "staticdb-openalex",
+  "maxShardBytes": 16777216,
+  "maxRepoBytes": 157286400,
+  "tables": [
+    {
+      "name": "works",
+      "primaryKey": "id",
+      "records": [
+        {
+          "id": "works-2024",
+          "bytes": 8388608,
+          "rows": 500000,
+          "partition": { "publication_year": 2024 },
+          "stats": { "publication_year": { "min": 2024, "max": 2024 } }
+        },
+        {
+          "id": "works-2025",
+          "bytes": 8388608,
+          "rows": 500000,
+          "partition": { "publication_year": 2025 },
+          "stats": { "publication_year": { "min": 2025, "max": 2025 } }
+        }
+      ]
+    }
+  ],
+  "search": {
+    "table": "works",
+    "fields": ["title", "abstract", "authorships.author.display_name", "primary_topic.display_name"],
+    "tokenShards": [
+      { "from": "a", "to": "m", "path": "indexes/search/token-a-m.json" },
+      { "from": "n", "to": "z", "path": "indexes/search/token-n-z.json" }
+    ],
+    "facetShards": [
+      { "field": "publication_year", "path": "indexes/facets/publication_year.json" },
+      { "field": "primary_topic", "path": "indexes/facets/primary_topic.json" },
+      { "field": "open_access.status", "path": "indexes/facets/open_access.status.json" }
+    ]
+  }
+}

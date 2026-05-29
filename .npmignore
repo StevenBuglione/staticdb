@@ -1,0 +1,10 @@
+node_modules/
+test/
+src/
+demo/
+docs/
+examples/
+fixtures/
+.github/
+*.tgz
+vitest.config.ts

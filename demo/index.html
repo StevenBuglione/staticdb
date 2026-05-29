@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StaticDB OpenAlex</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">StaticDB</p>
+        <h1>OpenAlex search from immutable GitHub shards</h1>
+        <p>
+          Plan searches, facets, and data shard reads entirely in the browser.
+          The production target is GitHub object storage plus jsDelivr edge delivery.
+        </p>
+      </section>
+
+      <section class="tool">
+        <div class="controls">
+          <label>
+            Manifest URL
+            <input id="manifest-url" value="./manifest.json" />
+          </label>
+          <label>
+            Query
+            <input id="query" value="neural retrieval" />
+          </label>
+          <button id="plan">Plan query</button>
+        </div>
+        <pre id="output">Load a manifest and plan a query.</pre>
+      </section>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
